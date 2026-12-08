@@ -13,36 +13,107 @@ fn is_inside_circle(dx: f32, dy: f32, outer_radius: f32) -> bool {
     dist_sq <= outer_radius * outer_radius
 }
 
+struct Eye {
+    radius_x: f32,
+    radius_y: f32,
+    iris_radius: f32,
+    pupil_radius: f32,
+    gaze_x: f32,
+    gaze_y: f32,
+}
+
+impl Eye {
+    fn new() -> Self {
+        // create new Eye
+        Self {
+            radius_x: 9.0,
+            radius_y: 4.0,
+            iris_radius: 4.0,
+            pupil_radius: 2.0,
+            gaze_x: 0.0,
+            gaze_y: 0.0,
+        }
+    }
+
+    fn set_gaze(&mut self, x: f32, y: f32) {
+        // chanch sight
+        self.gaze_x = x;
+        self.gaze_y = y;
+    }
+
+    fn sample(&self, dx: f32, dy: f32) -> char {
+        // definition pixel
+        let gaze_dx = dx - self.gaze_x;
+        let gaze_dy = dy - self.gaze_y;
+
+        if !is_inside_ellipse(dx, dy, self.radius_x, self.radius_y) {
+            ' '
+        } else if is_inside_circle(gaze_dx, gaze_dy, self.pupil_radius) {
+            '@'
+        } else if is_inside_ring(gaze_dx, gaze_dy, self.pupil_radius, self.iris_radius) {
+            '#'
+        } else {
+            '.'
+        }
+    }
+}
+
+struct Framebuffer {
+    width: usize,
+    height: usize,
+    pixels: Vec<char>,
+}
+
+impl Framebuffer {
+    fn new(width: usize, height: usize) -> Self {
+        // create new Framebuffer
+        Self {
+            width,
+            height,
+            pixels: vec![' '; width * height],
+        }
+    }
+
+    fn set_pixel(&mut self, x: usize, y: usize, pixel: char) {
+        if x < self.width && y < self.height {
+            let index = y * self.width + x;
+            self.pixels[index] = pixel
+        }
+    }
+
+    fn display(&self) {
+        for y in 0..self.height {
+            for x in 0..self.width {
+                let index = y * self.width + x;
+                print!("{}", self.pixels[index]);
+            }
+            println!();
+        }
+    }
+}
+
 fn main() {
+    let mut eye = Eye::new();
+    eye.set_gaze(3.0, 0.0);
+
     let aspect_ratio: f32 = 2.0;
 
-    let size = 41;
+    let width = 41;
     let height = 15;
 
-    let center_x = size / 2;
+    let mut framebuffer = Framebuffer::new(width, height);
+
+    let center_x = width / 2;
     let center_y = height / 2;
 
-    let a: f32 = 9.0;
-    let b: f32 = 4.0;
-
-    let iris_radius: f32 = 4.0;
-    let pupil_radius: f32 = 2.0;
-
     for y in 0..height {
-        for x in 0..size {
-            let dx = (x - center_x) as f32 / aspect_ratio;
-            let dy = (y - center_y) as f32;
+        for x in 0..width {
+            let dx = (x as f32 - center_x as f32) / aspect_ratio;
+            let dy = y as f32 - center_y as f32;
 
-            if !is_inside_ellipse(dx, dy, a, b) {
-                print!(" ");
-            } else if is_inside_circle(dx, dy, pupil_radius) {
-                print!("@");
-            } else if is_inside_ring(dx, dy, pupil_radius, iris_radius) {
-                print!("#");
-            } else {
-                print!(".");
-            }
+            let pixel = eye.sample(dx, dy);
+            framebuffer.set_pixel(x, y, pixel);
         }
-        println!();
     }
+    framebuffer.display();
 }
