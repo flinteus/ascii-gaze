@@ -1,3 +1,7 @@
+use std::io::{self, Write};
+use std::thread;
+use std::time::{Duration, Instant};
+
 fn is_inside_ellipse(dx: f32, dy: f32, a: f32, b: f32) -> bool {
     ((dx * dx) / (a * a)) + ((dy * dy) / (b * b)) <= 1.0
 }
@@ -20,6 +24,7 @@ struct Eye {
     pupil_radius: f32,
     gaze_x: f32,
     gaze_y: f32,
+    openness: f32,
 }
 
 impl Eye {
@@ -32,13 +37,19 @@ impl Eye {
             pupil_radius: 2.0,
             gaze_x: 0.0,
             gaze_y: 0.0,
+            openness: 1.0,
         }
     }
 
     fn set_gaze(&mut self, x: f32, y: f32) {
-        // chanch sight
+        // change sight
         self.gaze_x = x;
         self.gaze_y = y;
+    }
+
+    fn set_openness(&mut self, openness: f32) {
+        // change open
+        self.openness = openness.clamp(0.0, 1.0);
     }
 
     fn sample(&self, dx: f32, dy: f32) -> char {
@@ -46,7 +57,9 @@ impl Eye {
         let gaze_dx = dx - self.gaze_x;
         let gaze_dy = dy - self.gaze_y;
 
-        if !is_inside_ellipse(dx, dy, self.radius_x, self.radius_y) {
+        let effective_radius_y = self.radius_y * self.openness.max(0.01);
+
+        if !is_inside_ellipse(dx, dy, self.radius_x, effective_radius_y) {
             ' '
         } else if is_inside_circle(gaze_dx, gaze_dy, self.pupil_radius) {
             '@'
@@ -77,24 +90,25 @@ impl Framebuffer {
     fn set_pixel(&mut self, x: usize, y: usize, pixel: char) {
         if x < self.width && y < self.height {
             let index = y * self.width + x;
-            self.pixels[index] = pixel
+            self.pixels[index] = pixel;
         }
     }
 
     fn display(&self) {
+        let mut output = String::with_capacity((self.width + 1) * self.height);
         for y in 0..self.height {
             for x in 0..self.width {
                 let index = y * self.width + x;
-                print!("{}", self.pixels[index]);
+                output.push(self.pixels[index]);
             }
-            println!();
+            output.push('\n');
         }
+        print!("{}", output);
     }
 }
 
 fn main() {
     let mut eye = Eye::new();
-    eye.set_gaze(3.0, 0.0);
 
     let aspect_ratio: f32 = 2.0;
 
@@ -106,14 +120,47 @@ fn main() {
     let center_x = width / 2;
     let center_y = height / 2;
 
-    for y in 0..height {
-        for x in 0..width {
-            let dx = (x as f32 - center_x as f32) / aspect_ratio;
-            let dy = y as f32 - center_y as f32;
+    let target_fps = 30.0;
+    let frame_duration = Duration::from_secs_f64(1.0 / target_fps);
 
-            let pixel = eye.sample(dx, dy);
-            framebuffer.set_pixel(x, y, pixel);
+    print!("\x1b[2J");
+    let start_time = Instant::now();
+    loop {
+        let frame_start = Instant::now();
+        let time = start_time.elapsed().as_secs_f32();
+
+        let gaze_x = 3.0 * (time * 2.0).sin();
+        let gaze_y = 1.0 * (time * 1.5).cos();
+        eye.set_gaze(gaze_x, gaze_y);
+
+        let blink_time = time % 4.0;
+
+        let openness = if blink_time >= 3.8 {
+            (blink_time - 3.9).abs() / 0.1
+        } else {
+            1.0
+        };
+
+        eye.set_openness(openness);
+
+        for y in 0..height {
+            for x in 0..width {
+                let dx = (x as f32 - center_x as f32) / aspect_ratio;
+                let dy = y as f32 - center_y as f32;
+
+                let pixel = eye.sample(dx, dy);
+                framebuffer.set_pixel(x, y, pixel);
+            }
+        }
+        print!("\x1b[H");
+        framebuffer.display();
+
+        io::stdout().flush().unwrap();
+
+        let elapsed = frame_start.elapsed();
+        if elapsed < frame_duration {
+            let timeout = frame_duration - elapsed;
+            thread::sleep(timeout);
         }
     }
-    framebuffer.display();
 }
