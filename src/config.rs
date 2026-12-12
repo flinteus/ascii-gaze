@@ -1,0 +1,10 @@
+pub const WIDTH: usize = 41;
+pub const HEIGHT: usize = 15;
+pub const ASPECT_RATIO: f32 = 2.0;
+pub const TARGET_FPS: f64 = 30.0;
+pub const GAZE_AMPLITUDE_X: f32 = 3.0;
+pub const GAZE_AMPLITUDE_Y: f32 = 1.0;
+pub const GAZE_SPEED_X: f32 = 2.0;
+pub const GAZE_SPEED_Y: f32 = 1.5;
+pub const BLINK_INTERVAL: f32 = 4.0;
+pub const BLINK_DURATION: f32 = 0.2;
