@@ -1,4 +1,4 @@
-use crate::geometry::{is_inside_circle, is_inside_ellipse, is_inside_ring};
+use crate::geometry::{brightness_to_char, is_inside_circle, is_inside_ellipse, is_inside_ring};
 
 pub struct Eye {
     radius_x: f32,
@@ -35,19 +35,42 @@ impl Eye {
         self.openness = openness.clamp(0.0, 1.0);
     }
 
+    fn iris_texture(&self, dx: f32, dy: f32) -> char {
+        let radius = (dx * dx + dy * dy).sqrt();
+        let normalized_radius = radius / self.iris_radius;
+        let edge_darkening = 1.0 - normalized_radius.powi(4) * 0.6;
+        let angle = dy.atan2(dx);
+
+        let pattern = (angle * 12.0 + radius * 2.0).sin();
+
+        let brightness = (pattern + 1.0) / 2.0;
+
+        let nx = dx / self.iris_radius;
+        let ny = dy / self.iris_radius;
+
+        let light = (0.7 - nx * 0.2 - ny * 0.3).clamp(0.0, 1.0);
+        let final_brightness = brightness * light * edge_darkening;
+        brightness_to_char(final_brightness)
+    }
+
     pub fn sample(&self, dx: f32, dy: f32) -> char {
         // definition pixel
         let gaze_dx = dx - self.gaze_x;
         let gaze_dy = dy - self.gaze_y;
 
+        let highlight_dx = gaze_dx + 1.0;
+        let highlight_dy = gaze_dy + 1.0;
+
         let effective_radius_y = self.radius_y * self.openness.max(0.01);
 
         if !is_inside_ellipse(dx, dy, self.radius_x, effective_radius_y) {
             ' '
+        } else if is_inside_circle(highlight_dx, highlight_dy, 0.8) {
+            '*'
         } else if is_inside_circle(gaze_dx, gaze_dy, self.pupil_radius) {
             '@'
         } else if is_inside_ring(gaze_dx, gaze_dy, self.pupil_radius, self.iris_radius) {
-            '#'
+            self.iris_texture(gaze_dx, gaze_dy)
         } else {
             '.'
         }

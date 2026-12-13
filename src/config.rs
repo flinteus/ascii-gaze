@@ -1,3 +1,4 @@
+pub const ASCII_PALETTE: [char; 10] = [' ', '.', ':', '-', '=', '+', '*', '#', '%', '@'];
 pub const WIDTH: usize = 41;
 pub const HEIGHT: usize = 15;
 pub const ASPECT_RATIO: f32 = 2.0;
