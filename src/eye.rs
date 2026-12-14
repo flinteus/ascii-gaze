@@ -1,4 +1,5 @@
 use crate::geometry::{brightness_to_char, is_inside_circle, is_inside_ellipse, is_inside_ring};
+use crate::math::Vec3;
 
 pub struct Eye {
     radius_x: f32,
@@ -36,6 +37,7 @@ impl Eye {
     }
 
     fn iris_texture(&self, dx: f32, dy: f32) -> char {
+        //generates a procedural iris texure
         let radius = (dx * dx + dy * dy).sqrt();
         let normalized_radius = radius / self.iris_radius;
         let edge_darkening = 1.0 - normalized_radius.powi(4) * 0.6;
@@ -45,10 +47,14 @@ impl Eye {
 
         let brightness = (pattern + 1.0) / 2.0;
 
-        let nx = dx / self.iris_radius;
-        let ny = dy / self.iris_radius;
+        let normal = self.surface_normal(dx, dy);
+        let light_direction = Vec3::new(-0.5, -0.5, 1.0).normalize();
 
-        let light = (0.7 - nx * 0.2 - ny * 0.3).clamp(0.0, 1.0);
+        let diffuse = normal.dot(&light_direction).max(0.0);
+
+        let ambient = 0.2;
+        let light = ambient + diffuse * 0.8;
+
         let final_brightness = brightness * light * edge_darkening;
         brightness_to_char(final_brightness)
     }
@@ -74,5 +80,20 @@ impl Eye {
         } else {
             '.'
         }
+    }
+
+
+    fn surface_normal(&self, dx: f32, dy: f32) -> Vec3{
+        // calculates the surface normal of the iris
+        let normalized_dx: f32 = dx / self.iris_radius;
+        let normalized_dy: f32 = dy / self.iris_radius;
+
+        let z = (1.0 
+            - normalized_dx * normalized_dx 
+            - normalized_dy * normalized_dy)
+            .max(0.0)
+            .sqrt();
+
+        Vec3::new(normalized_dx, normalized_dy, z).normalize()
     }
 }

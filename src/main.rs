@@ -2,6 +2,7 @@ use std::io::{self, Write};
 use std::thread;
 use std::time::{Duration, Instant};
 
+mod math;
 mod config;
 mod eye;
 mod framebuffer;
