@@ -2,11 +2,11 @@ use std::io::{self, Write};
 use std::thread;
 use std::time::{Duration, Instant};
 
-mod math;
 mod config;
 mod eye;
 mod framebuffer;
 mod geometry;
+mod math;
 
 use config::{
     ASPECT_RATIO, BLINK_DURATION, BLINK_INTERVAL, GAZE_AMPLITUDE_X, GAZE_AMPLITUDE_Y, GAZE_SPEED_X,

@@ -5,8 +5,8 @@ pub struct Framebuffer {
 }
 
 impl Framebuffer {
+    /// create new Framebuffer
     pub fn new(width: usize, height: usize) -> Self {
-        // create new Framebuffer
         Self {
             width,
             height,

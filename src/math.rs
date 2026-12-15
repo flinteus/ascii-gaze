@@ -4,22 +4,19 @@ pub struct Vec3 {
     pub z: f32,
 }
 
-
+///create a new 3d vector
 impl Vec3 {
     pub fn new(x: f32, y: f32, z: f32) -> Self {
-        //create a new 3d vector
-        Self {x, y, z}
+        Self { x, y, z }
     }
 
-
+    /// returns the length of the vector
     pub fn length(&self) -> f32 {
-        // returns the length of the vector
         (self.x * self.x + self.y * self.y + self.z * self.z).sqrt()
     }
 
-
+    /// return a unit vctor, or a zero vector if llength is zero
     pub fn normalize(&self) -> Self {
-        // return a unit vctor, or a zero vector if llength is zero
         let length = self.length();
 
         if length == 0.0 {
@@ -29,9 +26,18 @@ impl Vec3 {
         }
     }
 
-
+    /// calculates the dot product of two vectors
     pub fn dot(&self, other: &Self) -> f32 {
-        // calculates the dot product of two vectors
         self.x * other.x + self.y * other.y + self.z * other.z
+    }
+
+    pub fn reflect(&self, normal: &Self) -> Self {
+        let factor = 2.0 * self.dot(normal);
+
+        Self::new(
+            self.x - factor * normal.x,
+            self.y - factor * normal.y,
+            self.z - factor * normal.z,
+        )
     }
 }
