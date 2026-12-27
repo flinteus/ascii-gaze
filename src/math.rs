@@ -41,3 +41,10 @@ impl Vec3 {
         )
     }
 }
+
+/// linearly interpolates between two values
+pub fn lerp(start: f32, end: f32, t: f32) -> f32 {
+    let t = t.clamp(0.0, 1.0);
+
+    start + (end - start) * t
+}

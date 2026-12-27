@@ -1,5 +1,6 @@
+use crate::config::{MAX_PUPIL_RADIUS, MIN_PUPIL_RADIUS, PUPIL_SMOOTHING};
 use crate::geometry::{brightness_to_char, is_inside_circle, is_inside_ellipse, is_inside_ring};
-use crate::math::Vec3;
+use crate::math::{Vec3, lerp};
 
 pub struct Eye {
     radius_x: f32,
@@ -103,5 +104,17 @@ impl Eye {
         let reflection = incoming_light.reflect(&normal);
 
         reflection.dot(&view_direction).max(0.0).powi(32)
+    }
+
+    /// sets the pupil radius within allowed limits
+    pub fn set_pupil_radius(&mut self, radius: f32) {
+        self.pupil_radius = radius.clamp(MIN_PUPIL_RADIUS, MAX_PUPIL_RADIUS);
+    }
+
+    /// smoothly interpolates the pupil radius toward the target
+    pub fn update_pupil(&mut self, target_radius: f32) {
+        let radius: f32 = lerp(self.pupil_radius, target_radius, PUPIL_SMOOTHING);
+
+        self.set_pupil_radius(radius);
     }
 }

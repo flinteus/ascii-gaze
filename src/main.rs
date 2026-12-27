@@ -10,10 +10,11 @@ mod math;
 
 use config::{
     ASPECT_RATIO, BLINK_DURATION, BLINK_INTERVAL, GAZE_AMPLITUDE_X, GAZE_AMPLITUDE_Y, GAZE_SPEED_X,
-    GAZE_SPEED_Y, HEIGHT, TARGET_FPS, WIDTH,
+    GAZE_SPEED_Y, HEIGHT, MAX_PUPIL_RADIUS, MIN_PUPIL_RADIUS, PUPIL_SPEED, TARGET_FPS, WIDTH,
 };
 use eye::Eye;
 use framebuffer::Framebuffer;
+use math::lerp;
 
 fn main() {
     let mut eye = Eye::new();
@@ -30,9 +31,15 @@ fn main() {
     let blink_middle = BLINK_INTERVAL - blink_half;
     print!("\x1b[2J");
     let start_time = Instant::now();
+
     loop {
         let frame_start = Instant::now();
         let time = start_time.elapsed().as_secs_f32();
+
+        let t: f32 = ((time * PUPIL_SPEED).sin() + 1.0) / 2.0;
+
+        let target_radius: f32 = lerp(MIN_PUPIL_RADIUS, MAX_PUPIL_RADIUS, t);
+        eye.update_pupil(target_radius);
 
         let gaze_x = GAZE_AMPLITUDE_X * (time * GAZE_SPEED_X).sin();
         let gaze_y = GAZE_AMPLITUDE_Y * (time * GAZE_SPEED_Y).cos();

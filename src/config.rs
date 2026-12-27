@@ -9,3 +9,7 @@ pub const GAZE_SPEED_X: f32 = 2.0;
 pub const GAZE_SPEED_Y: f32 = 1.5;
 pub const BLINK_INTERVAL: f32 = 4.0;
 pub const BLINK_DURATION: f32 = 0.2;
+pub const MIN_PUPIL_RADIUS: f32 = 1.5;
+pub const MAX_PUPIL_RADIUS: f32 = 3.0;
+pub const PUPIL_SMOOTHING: f32 = 0.1;
+pub const PUPIL_SPEED: f32 = 1.0;
