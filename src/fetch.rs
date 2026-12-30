@@ -64,4 +64,15 @@ impl SystemInfo {
     fn format_line(label: &str, value: &str) -> String {
         format!("\x1b[1;36m{:<8}\x1b[0m {}", label, value)
     }
+
+    /// refreshes dynamic system info
+    pub fn refresh(&mut self, system: &mut System) -> Result<(), Box<dyn std::error::Error>> {
+        system.refresh_memory();
+
+        self.used_memory = system.used_memory();
+        self.total_memory = system.total_memory();
+        self.uptime = System::uptime()?;
+
+        Ok(())
+    }
 }

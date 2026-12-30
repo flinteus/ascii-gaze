@@ -5,6 +5,7 @@ use std::sync::{
 };
 use std::thread;
 use std::time::{Duration, Instant};
+use sysinfo::System;
 
 mod animation;
 mod cli;
@@ -21,7 +22,8 @@ use animation::Animation;
 use clap::Parser;
 use cli::{Cli, GazeMode};
 use config::{
-    ASPECT_RATIO, HEIGHT, MAX_PUPIL_RADIUS, MIN_PUPIL_RADIUS, PUPIL_SPEED, TARGET_FPS, WIDTH,
+    ASPECT_RATIO, HEIGHT, INFO_RAFRESH_INTERVAL, MAX_PUPIL_RADIUS, MIN_PUPIL_RADIUS, PUPIL_SPEED,
+    TARGET_FPS, WIDTH,
 };
 use eye::Eye;
 use fetch::SystemInfo;
@@ -33,11 +35,19 @@ use terminal::TerminalGuard;
 fn main() {
     let args = Cli::parse();
 
-    let system_info = if args.fetch {
-        SystemInfo::new().ok().map(|info| info.lines())
+    let mut system_info = if args.fetch {
+        SystemInfo::new().ok()
     } else {
         None
     };
+
+    let mut system = System::new_all().ok();
+
+    let mut info_lines = system_info.as_ref().map(|info| info.lines());
+
+    let mut last_info_refresh = Instant::now();
+
+    let info_refresh_interval = Duration::from_secs(INFO_RAFRESH_INTERVAL);
 
     let mut eye: Eye = Eye::new();
     let mut animation: Animation = Animation::new();
@@ -64,6 +74,17 @@ fn main() {
 
     while running.load(Ordering::Relaxed) {
         let frame_start = Instant::now();
+
+        if last_info_refresh.elapsed() >= info_refresh_interval {
+            if let (Some(info), Some(sys)) = (&mut system_info, &mut system)
+                && info.refresh(sys).is_ok()
+            {
+                info_lines = Some(info.lines());
+            }
+
+            last_info_refresh = Instant::now();
+        }
+
         let time = start_time.elapsed().as_secs_f32();
 
         let t: f32 = ((time * PUPIL_SPEED).sin() + 1.0) / 2.0;
@@ -118,7 +139,7 @@ fn main() {
         }
         print!("\x1b[H");
 
-        if let Some(info) = &system_info {
+        if let Some(info) = &info_lines {
             framebuffer.render_with_info(info);
         } else {
             framebuffer.display();

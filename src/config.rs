@@ -15,3 +15,4 @@ pub const MAX_GAZE_INTERVAL: f32 = 2.5;
 pub const GAZE_SMOOTHING: f32 = 0.15;
 pub const MAX_BLINK_INTERVAL: f32 = 6.0;
 pub const MIN_BLINK_INTERVAL: f32 = 2.0;
+pub const INFO_RAFRESH_INTERVAL: u64 = 1;
