@@ -1,26 +1,44 @@
 use std::io::{self, Write};
+use std::sync::{
+    Arc,
+    atomic::{AtomicBool, Ordering},
+};
 use std::thread;
 use std::time::{Duration, Instant};
 
 mod animation;
+mod cli;
 mod config;
 mod eye;
+mod fetch;
 mod framebuffer;
 mod geometry;
 mod math;
 mod mouse;
+mod terminal;
 
 use animation::Animation;
+use clap::Parser;
+use cli::{Cli, GazeMode};
 use config::{
     ASPECT_RATIO, HEIGHT, MAX_PUPIL_RADIUS, MIN_PUPIL_RADIUS, PUPIL_SPEED, TARGET_FPS, WIDTH,
 };
 use eye::Eye;
+use fetch::SystemInfo;
 use framebuffer::Framebuffer;
 use math::lerp;
 use mouse::MouseTracker;
-// use rand::rand_core::le;
+use terminal::TerminalGuard;
 
 fn main() {
+    let args = Cli::parse();
+
+    let system_info = if args.fetch {
+        SystemInfo::new().ok().map(|info| info.lines())
+    } else {
+        None
+    };
+
     let mut eye: Eye = Eye::new();
     let mut animation: Animation = Animation::new();
     let mouse_tracker = MouseTracker::new().ok();
@@ -32,10 +50,19 @@ fn main() {
 
     let frame_duration = Duration::from_secs_f64(1.0 / TARGET_FPS);
 
-    print!("\x1b[2J");
     let start_time = Instant::now();
 
-    loop {
+    let running = Arc::new(AtomicBool::new(true));
+    let running_clone = Arc::clone(&running);
+
+    ctrlc::set_handler(move || {
+        running_clone.store(false, Ordering::Relaxed);
+    })
+    .expect("Failed to set Ctrl+C handler");
+
+    let _terminal = TerminalGuard::new();
+
+    while running.load(Ordering::Relaxed) {
         let frame_start = Instant::now();
         let time = start_time.elapsed().as_secs_f32();
 
@@ -44,14 +71,33 @@ fn main() {
         let target_radius: f32 = lerp(MIN_PUPIL_RADIUS, MAX_PUPIL_RADIUS, t);
         eye.update_pupil(target_radius);
 
-        if let Some(tracker) = &mouse_tracker {
-            if let Ok((x, y)) = tracker.normalized_position() {
-                animation.set_gaze_target(x, y);
+        match args.mode {
+            GazeMode::Auto => {
+                if let Some(tracker) = &mouse_tracker {
+                    if let Ok((x, y)) = tracker.normalized_position() {
+                        animation.set_gaze_target(x, y);
+                        animation.update_gaze();
+                    } else {
+                        animation.update_random_gaze(time);
+                    }
+                } else {
+                    animation.update_random_gaze(time);
+                }
             }
 
-            animation.update_gaze();
-        } else {
-            animation.update_random_gaze(time);
+            GazeMode::Mouse => {
+                if let Some(tracker) = &mouse_tracker
+                    && let Ok((x, y)) = tracker.normalized_position()
+                {
+                    animation.set_gaze_target(x, y);
+                }
+
+                animation.update_gaze();
+            }
+
+            GazeMode::Random => {
+                animation.update_random_gaze(time);
+            }
         }
 
         animation.update_blink(time);
@@ -71,7 +117,12 @@ fn main() {
             }
         }
         print!("\x1b[H");
-        framebuffer.display();
+
+        if let Some(info) = &system_info {
+            framebuffer.render_with_info(info);
+        } else {
+            framebuffer.display();
+        }
 
         io::stdout().flush().unwrap();
 

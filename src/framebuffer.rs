@@ -21,6 +21,7 @@ impl Framebuffer {
         }
     }
 
+    /// render the framebuffer
     pub fn display(&self) {
         let mut output = String::with_capacity((self.width + 1) * self.height);
         for y in 0..self.height {
@@ -28,6 +29,28 @@ impl Framebuffer {
                 let index = y * self.width + x;
                 output.push(self.pixels[index]);
             }
+            output.push('\n');
+        }
+        print!("{}", output);
+    }
+
+    /// render the framebuffer alongside system info
+    pub fn render_with_info(&self, info: &[String]) {
+        let mut output = String::with_capacity((self.width + 64) * self.height);
+        let info_offset = self.height.saturating_sub(info.len()) / 2;
+        for y in 0..self.height {
+            for x in 0..self.width {
+                let index = y * self.width + x;
+                output.push(self.pixels[index]);
+            }
+            output.push_str("           ");
+
+            if y >= info_offset
+                && let Some(line) = info.get(y - info_offset)
+            {
+                output.push_str(line);
+            }
+
             output.push('\n');
         }
         print!("{}", output);

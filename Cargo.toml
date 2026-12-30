@@ -4,5 +4,8 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+clap = { version = "4.6.10", features = ["derive"] }
+ctrlc = "3.5.4"
 rand = "0.9"
+sysinfo = "0.40.5"
 x11rb = "0.14.0"
