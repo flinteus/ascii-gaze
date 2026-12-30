@@ -43,12 +43,18 @@ impl Animation {
     }
 
     /// update the gaze positiom smoothly
-    pub fn update_gaze(&mut self, time: f32) {
+    pub fn update_gaze(&mut self) {
+        self.gaze_x = lerp(self.gaze_x, self.target_x, GAZE_SMOOTHING);
+        self.gaze_y = lerp(self.gaze_y, self.target_y, GAZE_SMOOTHING);
+    }
+
+    /// updates the automatic gaze animation
+    pub fn update_random_gaze(&mut self, time: f32) {
         if time >= self.next_gaze_time {
             self.randomize_gaze(time);
         }
-        self.gaze_x = lerp(self.gaze_x, self.target_x, GAZE_SMOOTHING);
-        self.gaze_y = lerp(self.gaze_y, self.target_y, GAZE_SMOOTHING);
+
+        self.update_gaze();
     }
 
     /// returns the current gaze position
@@ -84,5 +90,11 @@ impl Animation {
     /// return the current eye openness
     pub fn openness(&self) -> f32 {
         self.openness
+    }
+
+    /// sets the target gaze position
+    pub fn set_gaze_target(&mut self, x: f32, y: f32) {
+        self.target_x = x.clamp(-1.0, 1.0) * GAZE_AMPLITUDE_X;
+        self.target_y = y.clamp(-1.0, 1.0) * GAZE_AMPLITUDE_Y;
     }
 }

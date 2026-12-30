@@ -8,6 +8,7 @@ mod eye;
 mod framebuffer;
 mod geometry;
 mod math;
+mod mouse;
 
 use animation::Animation;
 use config::{
@@ -16,10 +17,13 @@ use config::{
 use eye::Eye;
 use framebuffer::Framebuffer;
 use math::lerp;
+use mouse::MouseTracker;
+// use rand::rand_core::le;
 
 fn main() {
     let mut eye: Eye = Eye::new();
     let mut animation: Animation = Animation::new();
+    let mouse_tracker = MouseTracker::new().ok();
 
     let mut framebuffer = Framebuffer::new(WIDTH, HEIGHT);
 
@@ -40,7 +44,16 @@ fn main() {
         let target_radius: f32 = lerp(MIN_PUPIL_RADIUS, MAX_PUPIL_RADIUS, t);
         eye.update_pupil(target_radius);
 
-        animation.update_gaze(time);
+        if let Some(tracker) = &mouse_tracker {
+            if let Ok((x, y)) = tracker.normalized_position() {
+                animation.set_gaze_target(x, y);
+            }
+
+            animation.update_gaze();
+        } else {
+            animation.update_random_gaze(time);
+        }
+
         animation.update_blink(time);
 
         let (gaze_x, gaze_y) = animation.gaze();
