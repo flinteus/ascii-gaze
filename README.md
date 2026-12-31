@@ -1,202 +1,406 @@
+<div align="center">
+
 # ASCII Gaze
 
-[English](#ascii-gaze) · [Русский](#русский)
+An interactive ASCII eye written in Rust.
 
-An animated ASCII eye for your terminal, written in Rust. It follows your mouse cursor, blinks, and dynamically adjusts its pupil size. Optionally, it displays live system information alongside the eye.
+Интерактивный ASCII-глаз, написанный на Rust.
 
-![Version](https://img.shields.io/badge/version-1.0.0-blue)
-![Rust](https://img.shields.io/badge/Rust-2024-orange)
-![Platform](https://img.shields.io/badge/platform-Linux%20%2F%20X11-lightgrey)
-![License](https://img.shields.io/badge/license-MIT-green)
+![Rust](https://img.shields.io/badge/Rust-2024-orange?logo=rust)
+![Platform](https://img.shields.io/badge/Platform-Linux-blue?logo=linux)
+![License](https://img.shields.io/badge/License-MIT-green)
+![Version](https://img.shields.io/badge/Version-1.0.0-purple)
 
-<!-- Add a recorded demo here: ![Demo](assets/demo.gif) -->
+[English](#english) | [Русский](#русский)
 
-## Features
+<img src="assets/themes/kanagawa.png" width="600">
 
-- Real-time mouse tracking relative to the eye's center.
-- Smooth gaze movement and blinking.
-- Dynamic pupil dilation based on cursor distance.
-- Procedural ASCII rendering and lighting.
-- Three gaze modes: automatic, mouse, and random.
-- Five color themes.
-- Optional system information with periodic updates.
-
-## Installation
-
-### Requirements
-
-- Linux and an X11 session for mouse tracking.
-- A terminal with ANSI true-color support for the intended colors.
-- A recent stable Rust toolchain and Cargo for building from source.
-
-### Build from source
-
-```sh
-git clone https://github.com/flinteus/ascii-gaze.git
-cd ascii-gaze
-cargo build --release --locked
-./target/release/ascii-gaze
-```
-
-### Install with Cargo
-
-```sh
-cargo install --path . --locked
-```
-
-Run `ascii-gaze` from your terminal. Ensure `~/.cargo/bin` is on your PATH.
-
-## Usage
-
-```sh
-ascii-gaze
-ascii-gaze --mode mouse
-ascii-gaze --mode random
-ascii-gaze --fetch
-ascii-gaze --mode mouse --fetch --theme kanagawa
-```
-
-| Option | Description | Default |
-| --- | --- | --- |
-| `--mode <MODE>` | Select `auto`, `mouse`, or `random` | `auto` |
-| `--fetch` | Display system information | Disabled |
-| `--theme <THEME>` | Select a color theme | `kanagawa` |
-| `--help` | Display available options | — |
-
-Press **Ctrl+C** to exit.
-
-### Gaze modes
-
-| Mode | Behavior |
-| --- | --- |
-| `auto` | Track the cursor when available; otherwise use random gaze. |
-| `mouse` | Follow the mouse cursor. |
-| `random` | Move the gaze automatically without cursor tracking. |
-
-### Themes
-
-| Theme | Style |
-| --- | --- |
-| `kanagawa` | Muted blue, inspired by Kanagawa |
-| `purple` | Purple |
-| `green` | Green |
-| `red` | Red |
-| `mono` | Monochrome |
-
-### System information
-
-Enable `--fetch` to display the hostname, operating system, kernel, CPU, window manager, shell, RAM usage, and uptime.
-
-## Development
-
-```sh
-cargo fmt --check
-cargo clippy -- -D warnings
-cargo test
-cargo build --release --locked
-```
-
-## Platform support
-
-Mouse tracking uses X11. Native Wayland cursor tracking, macOS, and Windows are not advertised as supported platforms for this release.
-
-## License
-
-Distributed under the [MIT License](LICENSE).
+</div>
 
 ---
 
-## Русский
+# English
 
-[English](#ascii-gaze) · [Русский](#русский)
+## About
 
-ASCII Gaze — анимированный ASCII-глаз для терминала, написанный на Rust. Он следит за курсором мыши, моргает и динамически изменяет размер зрачка. Дополнительно может отображать системную информацию в реальном времени.
+ASCII Gaze is an interactive terminal application that renders
+an animated ASCII eye in real time.
 
-### Возможности
+The eye follows your cursor, dynamically changes its pupil size,
+and uses procedural textures and lighting to create a natural
+visual effect directly in your terminal.
 
-- Отслеживание курсора относительно центра глаза.
-- Плавное движение взгляда и моргание.
-- Сужение и расширение зрачка в зависимости от расстояния до курсора.
-- Процедурный ASCII-рендеринг и освещение.
-- Три режима движения взгляда: автоматический, мышь и случайный.
-- Пять цветовых тем.
-- Отображение системной информации с периодическим обновлением.
+## Features
 
-### Установка
+- Real-time ASCII rendering
+- Mouse tracking via X11
+- Smooth eye movement
+- Blinking animation
+- Dynamic pupil dilation
+- Procedural iris textures
+- Dynamic lighting and reflections
+- Three gaze modes
+- Five color themes
+- System information display
 
-**Требования:** Linux, сессия X11 для отслеживания курсора, терминал с поддержкой ANSI True Color и актуальная стабильная версия Rust с Cargo для сборки из исходников.
+## Themes
 
-#### Сборка из исходников
+<table>
+  <tr>
+    <th colspan="2">Kanagawa (Default)</th>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">
+      <img src="assets/themes/kanagawa.png" width="400">
+    </td>
+  </tr>
+  <tr>
+    <th>Purple</th>
+    <th>Green</th>
+  </tr>
+  <tr>
+    <td>
+      <img src="assets/themes/purple.png" width="400">
+    </td>
+    <td>
+      <img src="assets/themes/green.png" width="400">
+    </td>
+  </tr>
+  <tr>
+    <th>Red</th>
+    <th>Mono</th>
+  </tr>
+  <tr>
+    <td>
+      <img src="assets/themes/red.png" width="400">
+    </td>
+    <td>
+      <img src="assets/themes/mono.png" width="400">
+    </td>
+  </tr>
+</table>
 
-```sh
+## Requirements
+
+- Linux
+- Rust and Cargo
+- X11 for mouse tracking
+- Terminal with ANSI color support
+- Monospace font
+
+## Installation
+
+### Using Cargo
+
+```bash
+cargo install --git https://github.com/flinteus/ascii-gaze
+```
+
+### Install a specific release
+
+```bash
+cargo install --git https://github.com/flinteus/ascii-gaze --tag v1.0.0
+```
+
+### Build from source
+
+```bash
 git clone https://github.com/flinteus/ascii-gaze.git
 cd ascii-gaze
-cargo build --release --locked
+cargo build --release
+```
+
+Run the executable:
+
+```bash
 ./target/release/ascii-gaze
 ```
 
-#### Установка через Cargo
+## Usage
 
-```sh
-cargo install --path . --locked
-```
+Start ASCII Gaze:
 
-После установки запускай `ascii-gaze` из терминала. Убедись, что `~/.cargo/bin` добавлен в PATH.
-
-### Использование
-
-```sh
+```bash
 ascii-gaze
+```
+
+### Gaze modes
+
+| Mode | Description |
+|------|-------------|
+| `auto` | Automatic mode (default) |
+| `mouse` | Follow the mouse cursor |
+| `random` | Random eye movement |
+
+```bash
 ascii-gaze --mode mouse
+```
+
+```bash
 ascii-gaze --mode random
+```
+
+### Color themes
+
+| Theme | Description |
+|-------|-------------|
+| `kanagawa` | Default theme |
+| `purple` | Purple theme |
+| `green` | Green theme |
+| `red` | Red theme |
+| `mono` | Monochrome theme |
+
+```bash
+ascii-gaze --theme purple
+```
+
+### System information
+
+```bash
 ascii-gaze --fetch
-ascii-gaze --mode mouse --fetch --theme kanagawa
 ```
 
-| Аргумент | Описание | По умолчанию |
-| --- | --- | --- |
-| `--mode <MODE>` | Выбор режима: `auto`, `mouse` или `random` | `auto` |
-| `--fetch` | Отображение системной информации | Выключено |
-| `--theme <THEME>` | Выбор цветовой темы | `kanagawa` |
-| `--help` | Список доступных аргументов | — |
+Displays:
 
-Для выхода нажми **Ctrl+C**.
+- Host
+- Operating system
+- Kernel
+- CPU
+- Window manager
+- Shell
+- RAM
+- Uptime
 
-#### Режимы взгляда
+### Combined options
 
-| Режим | Поведение |
-| --- | --- |
-| `auto` | Следит за курсором, если это возможно, иначе использует случайное движение. |
-| `mouse` | Следит за курсором мыши. |
-| `random` | Автоматически перемещает взгляд без отслеживания курсора. |
-
-#### Цветовые темы
-
-| Тема | Стиль |
-| --- | --- |
-| `kanagawa` | Приглушённый синий в стиле Kanagawa |
-| `purple` | Фиолетовый |
-| `green` | Зелёный |
-| `red` | Красный |
-| `mono` | Монохромный |
-
-#### Системная информация
-
-Аргумент `--fetch` включает отображение имени компьютера, операционной системы, версии ядра, процессора, оконного менеджера, оболочки, использования оперативной памяти и времени работы системы.
-
-### Разработка
-
-```sh
-cargo fmt --check
-cargo clippy -- -D warnings
-cargo test
-cargo build --release --locked
+```bash
+ascii-gaze --mode mouse --theme kanagawa --fetch
 ```
 
-### Поддерживаемые платформы
+### Help
 
-Для отслеживания курсора используется X11. Нативное отслеживание курсора в Wayland, а также поддержка macOS и Windows не заявлены для этой версии.
+```bash
+ascii-gaze --help
+```
 
-### Лицензия
+Press `Ctrl+C` to exit.
 
-Проект распространяется под лицензией [MIT](LICENSE).
+## Technologies
+
+| Technology | Purpose |
+|------------|---------|
+| Rust | Core application |
+| Clap | Command-line interface |
+| X11rb | Mouse tracking |
+| Sysinfo | System information |
+| Rand | Random movement |
+| Ctrlc | Signal handling |
+| Terminal Size | Terminal dimensions |
+
+## License
+
+This project is distributed under the MIT License.
+
+See [LICENSE](LICENSE) for details.
+
+---
+
+# Русский
+
+## О проекте
+
+ASCII Gaze — интерактивное терминальное приложение,
+которое отображает анимированный ASCII-глаз
+в реальном времени.
+
+Глаз следит за курсором мыши, динамически изменяет
+размер зрачка и использует процедурные текстуры
+и освещение для создания естественного визуального
+эффекта прямо в терминале.
+
+## Возможности
+
+- ASCII-рендеринг в реальном времени
+- Отслеживание курсора через X11
+- Плавное движение глаза
+- Анимация моргания
+- Динамическое изменение размера зрачка
+- Процедурные текстуры радужки
+- Динамическое освещение и блики
+- Три режима движения глаза
+- Пять цветовых тем
+- Отображение системной информации
+
+## Цветовые темы
+
+<table>
+  <tr>
+    <th colspan="2">Kanagawa (по умолчанию)</th>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">
+      <img src="assets/themes/kanagawa.png" width="400">
+    </td>
+  </tr>
+  <tr>
+    <th>Purple</th>
+    <th>Green</th>
+  </tr>
+  <tr>
+    <td>
+      <img src="assets/themes/purple.png" width="400">
+    </td>
+    <td>
+      <img src="assets/themes/green.png" width="400">
+    </td>
+  </tr>
+  <tr>
+    <th>Red</th>
+    <th>Mono</th>
+  </tr>
+  <tr>
+    <td>
+      <img src="assets/themes/red.png" width="400">
+    </td>
+    <td>
+      <img src="assets/themes/mono.png" width="400">
+    </td>
+  </tr>
+</table>
+
+## Системные требования
+
+- Linux
+- Rust и Cargo
+- X11 для отслеживания курсора
+- Терминал с поддержкой ANSI-цветов
+- Моноширинный шрифт
+
+## Установка
+
+### Через Cargo
+
+```bash
+cargo install --git https://github.com/flinteus/ascii-gaze
+```
+
+### Установка конкретной версии
+
+```bash
+cargo install --git https://github.com/flinteus/ascii-gaze --tag v1.0.0
+```
+
+### Сборка из исходного кода
+
+```bash
+git clone https://github.com/flinteus/ascii-gaze.git
+cd ascii-gaze
+cargo build --release
+```
+
+Запуск:
+
+```bash
+./target/release/ascii-gaze
+```
+
+## Использование
+
+Запуск ASCII Gaze:
+
+```bash
+ascii-gaze
+```
+
+### Режимы движения
+
+| Режим | Описание |
+|-------|----------|
+| `auto` | Автоматический режим (по умолчанию) |
+| `mouse` | Отслеживание курсора мыши |
+| `random` | Случайное движение глаза |
+
+```bash
+ascii-gaze --mode mouse
+```
+
+```bash
+ascii-gaze --mode random
+```
+
+### Цветовые темы
+
+| Тема | Описание |
+|------|----------|
+| `kanagawa` | Стандартная тема |
+| `purple` | Фиолетовая тема |
+| `green` | Зелёная тема |
+| `red` | Красная тема |
+| `mono` | Монохромная тема |
+
+```bash
+ascii-gaze --theme purple
+```
+
+### Системная информация
+
+```bash
+ascii-gaze --fetch
+```
+
+Отображаемая информация:
+
+- Имя устройства
+- Операционная система
+- Версия ядра
+- Процессор
+- Оконный менеджер
+- Командная оболочка
+- Оперативная память
+- Время работы системы
+
+### Комбинирование параметров
+
+```bash
+ascii-gaze --mode mouse --theme kanagawa --fetch
+```
+
+### Справка
+
+```bash
+ascii-gaze --help
+```
+
+Для выхода нажмите `Ctrl+C`.
+
+## Технологии
+
+| Технология | Назначение |
+|------------|------------|
+| Rust | Основная логика приложения |
+| Clap | Интерфейс командной строки |
+| X11rb | Отслеживание курсора |
+| Sysinfo | Системная информация |
+| Rand | Случайное движение |
+| Ctrlc | Обработка сигналов |
+| Terminal Size | Размеры терминала |
+
+## Лицензия
+
+Проект распространяется под лицензией MIT.
+
+Подробнее в файле [LICENSE](LICENSE).
+
+---
+
+<div align="center">
+
+Made with Rust 🦀
+
+[GitHub](https://github.com/flinteus/ascii-gaze)
+·
+[Releases](https://github.com/flinteus/ascii-gaze/releases)
+·
+[Report a bug](https://github.com/flinteus/ascii-gaze/issues)
+
+</div>
