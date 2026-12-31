@@ -29,7 +29,7 @@ use config::{
 use eye::Eye;
 use fetch::SystemInfo;
 use framebuffer::Framebuffer;
-use math::lerp;
+use math::{lerp, normalized_distance};
 use mouse::MouseTracker;
 use terminal::TerminalGuard;
 
@@ -88,10 +88,9 @@ fn main() {
 
         let time = start_time.elapsed().as_secs_f32();
 
-        let t: f32 = ((time * PUPIL_SPEED).sin() + 1.0) / 2.0;
+        let t = ((time * PUPIL_SPEED).sin() + 1.0) / 2.0;
 
-        let target_radius: f32 = lerp(MIN_PUPIL_RADIUS, MAX_PUPIL_RADIUS, t);
-        eye.update_pupil(target_radius);
+        let mut target_radius = lerp(MIN_PUPIL_RADIUS, MAX_PUPIL_RADIUS, t);
 
         match args.mode {
             GazeMode::Auto => {
@@ -99,6 +98,10 @@ fn main() {
                     if let Ok((x, y)) = tracker.normalized_position() {
                         animation.set_gaze_target(x, y);
                         animation.update_gaze();
+
+                        let distance = normalized_distance(x, y);
+
+                        target_radius = lerp(MIN_PUPIL_RADIUS, MAX_PUPIL_RADIUS, distance);
                     } else {
                         animation.update_random_gaze(time);
                     }
@@ -112,6 +115,10 @@ fn main() {
                     && let Ok((x, y)) = tracker.normalized_position()
                 {
                     animation.set_gaze_target(x, y);
+
+                    let distance = normalized_distance(x, y);
+
+                    target_radius = lerp(MIN_PUPIL_RADIUS, MAX_PUPIL_RADIUS, distance);
                 }
 
                 animation.update_gaze();
@@ -121,6 +128,8 @@ fn main() {
                 animation.update_random_gaze(time);
             }
         }
+
+        eye.update_pupil(target_radius);
 
         animation.update_blink(time);
 

@@ -48,3 +48,8 @@ pub fn lerp(start: f32, end: f32, t: f32) -> f32 {
 
     start + (end - start) * t
 }
+
+/// returns the normalased distance from the center
+pub fn normalized_distance(x: f32, y: f32) -> f32 {
+    (x * x + y * y).sqrt().clamp(0.0, 1.0)
+}
