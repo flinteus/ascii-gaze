@@ -1,7 +1,13 @@
 [package]
-name = "ascii-engine"
-version = "0.1.0"
+name = "ascii-gaze"
+version = "1.0.0"
 edition = "2024"
+description = "An animated ASCII eye with real-time cursor tracking and system information"
+repository = "https://github.com/flinteus/ascii-gaze"
+readme = "README.md"
+keywords = ["ascii", "terminal", "eye", "linux", "fetch"]
+categories = ["command-line-utilities"]
+license = " MIT"
 
 [dependencies]
 clap = { version = "4.6.10", features = ["derive"] }
@@ -10,3 +16,9 @@ rand = "0.9"
 sysinfo = "0.40.5"
 terminal_size = "0.4.4"
 x11rb = "0.14.0"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true

@@ -53,8 +53,8 @@ dependencies = [
 ]
 
 [[package]]
-name = "ascii-engine"
-version = "0.1.0"
+name = "ascii-gaze"
+version = "1.0.0"
 dependencies = [
  "clap",
  "ctrlc",
