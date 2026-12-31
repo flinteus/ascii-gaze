@@ -1,5 +1,7 @@
 use clap::{Parser, ValueEnum};
 
+use crate::theme::Theme;
+
 #[derive(Debug, Clone, Copy, ValueEnum)]
 pub enum GazeMode {
     Auto,
@@ -14,4 +16,7 @@ pub struct Cli {
 
     #[arg(long)]
     pub fetch: bool,
+
+    #[arg(long, value_enum, default_value = "mono")]
+    pub theme: Theme,
 }

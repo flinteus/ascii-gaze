@@ -17,6 +17,7 @@ mod geometry;
 mod math;
 mod mouse;
 mod terminal;
+mod theme;
 
 use animation::Animation;
 use clap::Parser;
@@ -140,9 +141,9 @@ fn main() {
         print!("\x1b[H");
 
         if let Some(info) = &info_lines {
-            framebuffer.render_with_info(info);
+            framebuffer.render_with_info(info, &args.theme);
         } else {
-            framebuffer.display();
+            framebuffer.display(&args.theme);
         }
 
         io::stdout().flush().unwrap();
